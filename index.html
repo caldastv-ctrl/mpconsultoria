@@ -539,6 +539,13 @@ document.addEventListener('click',function(ev){
   else if(act==='enstop'){if(ENR)ENR.stop=true}
   else if(act==='eimgq'){var sq=docDis().slides[DS.i];sq.img=null;save();pintarDis()}
   else if(act==='egal'){if(activa())abrirGal()}
+  else if(act==='pnoff'||act==='pnoffm'){var pl=slidesAlc(act==='pnoff'?'diseno':'marca');if(act==='pnoffm'&&!confirm('¿Quitar el panel en todas las diapositivas de todos los diseños de esta marca?'))return;pl.forEach(function(x){x.pn=0});save();pintarDis();toast('Panel quitado en '+pl.length+' diapositivas')}
+  else if(act==='ebib'){if(activa())abrirBib()}
+  else if(act==='bibtodos'){bibVisibles().forEach(function(i){BIBS.sel[i]=1});pintarBib()}
+  else if(act==='bibnada'){BIBS.sel={};pintarBib()}
+  else if(act==='bibuno'){crearBib(false)}
+  else if(act==='bibmuchos'){crearBib(true)}
+  else if(act==='bia'){crearDesdeIA(id)}
   else if(act==='eimgall'){var s1=docDis().slides[DS.i];if(s1.img&&confirm('¿Poner esta imagen en todas las diapositivas de este diseño?'))aplicarImg(s1.img,'diseno')}
   else if(act==='galsel'){GAL.sel=id;pintarGal()}
   else if(act==='galuna'){if(GAL.sel){aplicarImg(GAL.sel,'una');$('#dlg2').close()}else toast('Elige una foto primero.')}
@@ -942,7 +949,7 @@ document.addEventListener('change',function(ev){
 function vDis(){
   var a=activa();
   if(!a)return '<header class="ph"><div><h1>Estudio de diseño</h1></div></header><div class="empty"><b>Sin empresa activa</b>Elige o crea una empresa para diseñar sus campañas.</div>';
-  return '<header class="ph"><div><h1>Estudio de diseño</h1><p class="sub">Carruseles, historias y posts de '+esc(a.nombre)+'. Se arman con su ficha: logo, color, productos y redes.</p></div><div class="tools" style="margin:0"><button class="btn" data-act="eplan">Plan semanal</button><button class="btn" data-act="egen">Generar desde la ficha</button><button class="btn" data-act="ezipall">ZIP de todos los diseños</button><button class="btn pri" data-act="ezip">Todo en ZIP</button></div></header><div class="ed" id="edBody"></div>';
+  return '<header class="ph"><div><h1>Estudio de diseño</h1><p class="sub">Carruseles, historias y posts de '+esc(a.nombre)+'. Se arman con su ficha: logo, color, productos y redes.</p></div><div class="tools" style="margin:0"><button class="btn" data-act="eplan">Plan semanal</button><button class="btn" data-act="egen">Generar desde la ficha</button><button class="btn pri" data-act="ebib">Biblioteca de textos</button><button class="btn" data-act="ezipall">ZIP de todos los diseños</button><button class="btn pri" data-act="ezip">Todo en ZIP</button></div></header><div class="ed" id="edBody"></div>';
 }
 function pintarDis(){
   var a=activa(),b=$('#edBody');if(!a||!b)return;
@@ -956,7 +963,7 @@ function pintarDis(){
    fl('Título','t',sl.t,'ta')+fl('Texto','b',sl.b,'ta')+fl('Botón o llamado a la acción','cta',sl.cta)+
    '<div class="f"><label>Tamaño del título</label><input type="range" min="40" max="140" data-ds="ts" value="'+sl.ts+'"></div>'+
    '<div class="f" style="flex-direction:row;gap:14px"><span><label>Fondo 1</label><br><input type="color" data-ds="c1" value="'+sl.c1+'"></span><span><label>Fondo 2</label><br><input type="color" data-ds="c2" value="'+sl.c2+'"></span><span><label>Texto</label><br><input type="color" data-ds="tc" value="'+sl.tc+'"></span></div>'+
-   '<div class="f"><label>Imagen de fondo</label><div class="acts"><label class="btn sm" for="dsImg" style="cursor:pointer">Subir imagen</label><input type="file" id="dsImg" accept="image/*" hidden><button class="btn sm pri" data-act="efondos">Fondos automáticos</button>'+(sl.img?'<button class="btn sm" data-act="eimgq">Quitar imagen</button>':'')+'</div><div class="acts" style="margin-top:8px"><button class="btn sm pri" data-act="egal">Galería de la marca</button>'+(sl.img?'<button class="btn sm" data-act="eimgall">Esta imagen en todas las diapositivas</button>':'')+'</div><div class="acts" style="margin-top:8px;align-items:center"><label class="btn sm" for="dsImgAll" style="cursor:pointer">Subir una imagen para todas</label><input type="file" id="dsImgAll" accept="image/*" hidden><select id="dsAlc" style="width:auto"><option value="diseno"'+(DS.alc!=='marca'?' selected':'')+'>en este diseño</option><option value="marca"'+(DS.alc==='marca'?' selected':'')+'>en todos los diseños de la marca</option></select></div></div><div class="f"><label>Oscurecer imagen</label><input type="range" min="0" max="85" data-ds="ov" value="'+(sl.ov!=null?sl.ov:35)+'"></div><label class="row" style="border:0"><input type="checkbox" data-dsp style="width:auto"'+(sl.pn?' checked':'')+'><span>Panel detrás del texto (para leer sobre fondos con dibujos)</span></label></div>'+
+   '<div class="f"><label>Imagen de fondo</label><div class="acts"><label class="btn sm" for="dsImg" style="cursor:pointer">Subir imagen</label><input type="file" id="dsImg" accept="image/*" hidden><button class="btn sm pri" data-act="efondos">Fondos automáticos</button>'+(sl.img?'<button class="btn sm" data-act="eimgq">Quitar imagen</button>':'')+'</div><div class="acts" style="margin-top:8px"><button class="btn sm pri" data-act="egal">Galería de la marca</button>'+(sl.img?'<button class="btn sm" data-act="eimgall">Esta imagen en todas las diapositivas</button>':'')+'</div><div class="acts" style="margin-top:8px;align-items:center"><label class="btn sm" for="dsImgAll" style="cursor:pointer">Subir una imagen para todas</label><input type="file" id="dsImgAll" accept="image/*" hidden><select id="dsAlc" style="width:auto"><option value="diseno"'+(DS.alc!=='marca'?' selected':'')+'>en este diseño</option><option value="marca"'+(DS.alc==='marca'?' selected':'')+'>en todos los diseños de la marca</option></select></div></div><div class="f"><label>Oscurecer imagen</label><input type="range" min="0" max="85" data-ds="ov" value="'+(sl.ov!=null?sl.ov:35)+'"></div><label class="row" style="border:0"><input type="checkbox" data-dsp style="width:auto"'+(sl.pn?' checked':'')+'><span>Panel detrás del texto (para leer sobre fondos con dibujos)</span></label><div class="acts" style="margin-top:6px"><button class="btn sm" data-act="pnoff">Quitar el panel en todo este diseño</button><button class="btn sm" data-act="pnoffm">Quitar el panel en todos los diseños de la marca</button></div></div>'+
    '<div><canvas id="dsc" aria-label="Vista previa"></canvas><p class="acts" style="margin-top:12px"><button class="btn pri" data-act="epng">Esta imagen (PNG)</button></p></div>';
   dsRender();
   var d0=docDis();if(d0.auto){d0.auto=0;fondoAutoDiseno(d0,a,0).then(function(){save();if(route()==='diseno')pintarDis()})}
@@ -1683,6 +1690,74 @@ document.addEventListener('change',function(ev){var t=ev.target;
     guardarArchivoImg(f).then(function(id){aplicarImg(id,alc)},function(){toast('No se pudo guardar la imagen en este navegador.')})}
   else if(t.id==='galUp'){var fs=Array.prototype.slice.call(t.files||[]);t.value='';var a=activa();if(!a||!fs.length)return;
     Promise.all(fs.map(function(f){return guardarArchivoImg(f).then(function(id){galAdd(a,id);return id},function(){return null})})).then(function(r){var ok=r.filter(Boolean);if(ok.length)GAL.sel=ok[0];save();pintarGal();toast(ok.length+' foto(s) agregada(s)')})}
+});
+/* Biblioteca de textos: más de 14 tipos, cada uno se vuelve una imagen */
+var BIB=[
+["Atraer","Presentación","Conoce {m}","{t}{loc}.\n{p}","Escríbenos hoy"],
+["Atraer","Pregunta gancho","¿Ya probaste {p}?","En {m} lo hacemos con cariño.","Pídelo hoy"],
+["Atraer","Dato curioso","¿Sabías que...?","{d}.\nEso nos hace diferentes.","Conoce más"],
+["Atraer","Lo más pedido","Lo que más piden","{p}","Haz tu pedido"],
+["Atraer","Antes y después","Mira la diferencia","Así transforma {m} lo que haces cada día.","Pide tu cita"],
+["Atraer","Mito vs realidad","Mito vs realidad","Mito: no vale la pena.\nRealidad: {d}.","Descúbrelo"],
+["Atraer","3 razones","3 razones para elegir {m}","• {d1}\n• {d2}\n• {d3}","Escríbenos"],
+["Atraer","Novedad","¡Novedad en {m}!","Llegó algo nuevo: {p}.","Conócelo"],
+["Confiar","Reseña de cliente","Lo que dicen de {m}","[Pega aquí la reseña real de un cliente]","¿Y tú, ya nos conoces?"],
+["Confiar","Quiénes somos","Somos {m}","{t}{loc}.\nHecho con dedicación.","Conócenos"],
+["Confiar","Detrás de cámara","Así lo hacemos","Mira cómo trabajamos cada día en {m}.","Síguenos"],
+["Confiar","Nuestro compromiso","Nuestro compromiso","{d}","Pide con confianza"],
+["Confiar","Preguntas frecuentes","Preguntas frecuentes","¿Cómo pido?\nEscríbenos por WhatsApp {w}.","Escríbenos"],
+["Confiar","El equipo","El equipo de {m}","Las personas que hacen posible cada pedido.","Gracias por confiar"],
+["Confiar","Cómo funciona","Así de fácil","1. Escríbenos\n2. Elige\n3. Recibe","Empieza ahora"],
+["Vender","Oferta de la semana","Oferta de la semana","{p}","Aprovéchala"],
+["Vender","Combo o promo","Arma tu combo","{p} y {p2}, juntos.","Pregunta por el combo"],
+["Vender","Pocos cupos","Últimos cupos","Pide antes de que se acabe: {p}.","Pide ya"],
+["Vender","Cómo pedir","Pedir es muy fácil","Escríbenos al WhatsApp {w} y listo.","WhatsApp {w}"],
+["Vender","Domicilios","Te lo llevamos","Domicilios{loc}.\n{p}","Pide por WhatsApp"],
+["Vender","Producto estrella","Nuestro favorito","{p}","Pruébalo hoy"],
+["Vender","Regalo","El regalo perfecto","Sorprende con {p}.","Pide el tuyo"],
+["Vender","Solo por hoy","Solo por hoy","{p}","Escríbenos ahora"],
+["Vender","Llamado final","¿Listo para empezar?","Escríbenos hoy","WhatsApp {w}"],
+["Interactuar","Encuesta","Tú eliges","{p} o {p2}: ¿cuál prefieres?\nVota en historias.","Vota ahora"],
+["Interactuar","Pregunta abierta","Cuéntanos","¿Cuál es tu favorito de {m}?\nTe leemos en comentarios.","Comenta"],
+["Interactuar","Etiqueta a alguien","Etiqueta a quien...","...le llevarías a probar {p}.","Etiquétalo"],
+["Interactuar","Verdadero o falso","¿Verdadero o falso?","{d}","Responde en comentarios"],
+["Interactuar","Sorteo","¡Sorteo!","Participa y gana con {m}.\n[Escribe aquí las condiciones reales]","Participa"],
+["Interactuar","Completa la frase","Completa la frase","Mi momento favorito con {m} es...","Cuéntanos"],
+["Interactuar","Reto del día","Reto del día","Muéstranos cómo disfrutas {p}.","Participa"],
+["Fechas","Navidad","Esta Navidad, {m}","{p}","Pide con tiempo"],
+["Fechas","Fin de año","Cierra el año con {m}","{p}","Reserva ya"],
+["Fechas","Fin de semana","Haz tu fin de semana mejor","{p}","Pide ahora"],
+["Fechas","Inicio de semana","Empieza la semana con energía","{p}","Escríbenos"],
+["Fechas","Gracias","Gracias por elegirnos","Cada pedido en {m} nos motiva.","Síguenos {i}"],
+["Fechas","Día especial","Un día especial merece {m}","{p}","Pide el tuyo"]];
+var BIBG=["Atraer","Confiar","Vender","Interactuar","Fechas"],BIBS={g:'Todos',sel:{}};
+function bibMap(a){var pr=listaTxt(a.productos),df=listaTxt(a.diferenciales),p=pr[0]||a.nombre;return {m:a.nombre,t:a.tipo||'Tu mejor opción',loc:a.ciudad?' en '+a.ciudad:'',p:p,p2:pr[1]||p,d:df[0]||'Atención cercana y de calidad',d1:df[0]||'Atención cercana',d2:df[1]||'Calidad que se nota',d3:df[2]||'Buen precio',w:a.whatsapp||'',i:a.instagram||a.nombre}}
+function bibFill(t,m){return t.replace(/\{(\w+)\}/g,function(x,k){return m[k]!=null?m[k]:''}).trim()}
+function bibSlide(x,a){var m=bibMap(a),c1=/^#[0-9a-f]{6}$/i.test(a.color)?a.color:'#7c5cff',t=bibFill(x[2],m),n=t.length;return {t:t,b:bibFill(x[3],m),cta:bibFill(x[4],m),c1:c1,c2:oscuro(c1),tc:'#ffffff',ts:n>44?68:n>26?80:96}}
+function bibVisibles(){var o=[];BIB.forEach(function(x,i){if(BIBS.g==='Todos'||x[0]===BIBS.g)o.push(i)});return o}
+function pintarBib(){var a=activa(),l=$('#bibL');if(!a||!l)return;var m=bibMap(a),v=bibVisibles();
+  l.innerHTML=v.map(function(i){var x=BIB[i];return '<label class="row" style="cursor:pointer"><input type="checkbox" data-bib="'+i+'" style="width:auto"'+(BIBS.sel[i]?' checked':'')+'><span class="row-main">'+esc(x[1])+'</span><span class="row-s">'+esc(x[0]+' · '+bibFill(x[2],m))+'</span></label>'}).join('');
+  var n=Object.keys(BIBS.sel).filter(function(k){return BIBS.sel[k]}).length,c=$('#bibN');if(c)c.textContent=n+' marcados de '+BIB.length}
+function abrirBib(){var a=activa(),ng=galIds(a).length,ia=(S.ia||{})[a.id]||[];BIBS.sel={};
+  abrirD2('Biblioteca de textos ('+BIB.length+' tipos)','<p class="row-s" style="margin:0 0 10px">Cada tipo se llena con la ficha de '+esc(a.nombre)+' (productos, diferenciales, ciudad y WhatsApp). Marca los que quieras y conviértelos en imágenes. Los textos entre [corchetes] debes reemplazarlos por datos reales.</p><div class="f"><label for="bibG">Tipo de contenido</label><select id="bibG"><option>Todos</option>'+BIBG.map(function(g){return '<option>'+g+'</option>'}).join('')+'</select></div><div class="acts" style="margin-bottom:8px"><button class="btn sm" data-act="bibtodos">Marcar los visibles</button><button class="btn sm" data-act="bibnada">Quitar marcas</button><span class="row-s" id="bibN"></span></div><div class="panel" id="bibL" style="max-height:42vh;overflow:auto"></div><label class="row" style="border:0"><input type="checkbox" id="bibImg" style="width:auto"'+(ng?' checked':' disabled')+'><span>Repartir las fotos de la galería en las diapositivas ('+ng+' fotos)</span></label><div class="acts"><button class="btn pri" data-act="bibuno">Crear un diseño con los marcados</button><button class="btn" data-act="bibmuchos">Un diseño por cada texto</button></div>'+
+   (ia.length?'<h3 style="margin:16px 0 6px;font-size:1rem">Textos guardados del módulo de IA</h3><div class="panel">'+ia.slice(0,12).map(function(x){return '<div class="row"><span class="row-main">'+esc(x.titulo||'Contenido')+'</span><span class="row-s">'+esc(x.red||'')+'</span><button class="btn sm" data-act="bia" data-id="'+x.id+'">Hacer diseño</button></div>'}).join('')+'</div>':''));
+  BIBS.g='Todos';pintarBib()}
+function nuevoDis(nombre,slides){var dn=dsEmp(),nid='d'+uid();dn.list.push({id:nid,nombre:nombre,fmt:docDis().fmt,slides:slides});dn.cur=nid;DS.i=0}
+function crearBib(sep){var a=activa(),idx=Object.keys(BIBS.sel).filter(function(k){return BIBS.sel[k]}).map(Number).sort(function(x,y){return x-y});
+  if(!idx.length)return toast('Marca al menos un tipo de texto.');
+  if(sep&&idx.length>10&&!confirm('Se crearán '+idx.length+' diseños. ¿Continuar?'))return;
+  var gi=$('#bibImg')&&$('#bibImg').checked?galIds(a):[],k=0;
+  var sl=idx.map(function(i){var x=bibSlide(BIB[i],a);if(gi.length){x.img=gi[k%gi.length];x.ov=35;k++}return x});
+  if(sep)sl.forEach(function(x,j){nuevoDis(BIB[idx[j]][1],[x])});else nuevoDis('Textos '+(dsEmp().list.length+1),sl);
+  save();$('#dlg2').close();pintarDis();toast(sep?idx.length+' diseños creados':'Diseño creado con '+idx.length+' diapositivas')}
+function crearDesdeIA(id){var a=activa(),it=((S.ia||{})[a.id]||[]).filter(function(x){return x.id===id})[0];if(!it)return;
+  var ln=String(it.texto||'').split('\n').map(function(z){return z.replace(/^[#*>\-\s]+/,'').trim()}).filter(Boolean),c1=/^#[0-9a-f]{6}$/i.test(a.color)?a.color:'#7c5cff',t=(ln[0]||it.titulo||a.nombre).slice(0,90),gi=galIds(a);
+  var x={t:t,b:ln.slice(1).join('\n').slice(0,240),cta:a.whatsapp?'WhatsApp '+a.whatsapp:'',c1:c1,c2:oscuro(c1),tc:'#ffffff',ts:t.length>44?68:t.length>26?80:96};
+  if(gi.length){x.img=gi[0];x.ov=35}
+  nuevoDis(it.titulo||'Texto de IA',[x]);save();$('#dlg2').close();pintarDis();toast('Diseño creado desde el texto de IA')}
+document.addEventListener('change',function(ev){var t=ev.target;
+  if(t.id==='bibG'){BIBS.g=t.value;pintarBib()}
+  else if(t.hasAttribute&&t.hasAttribute('data-bib')){BIBS.sel[t.getAttribute('data-bib')]=t.checked?1:0;var n=Object.keys(BIBS.sel).filter(function(k){return BIBS.sel[k]}).length,c=$('#bibN');if(c)c.textContent=n+' marcados de '+BIB.length}
 });
 /* Plan semanal del Estudio de diseño */
 var DIAS_PS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
